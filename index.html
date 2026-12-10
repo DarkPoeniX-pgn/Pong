@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pong</title>
+<style>
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    margin: 0;
+  }
+  h1 { font-size: 2.5rem; margin-bottom: 10px; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+  canvas {
+    border-radius: 15px;
+    background: #111;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+  }
+  p { margin-top: 15px; opacity: 0.9; }
+  a { color: white; margin-top: 20px; text-decoration: none; opacity: 0.8; }
+</style>
+</head>
+<body>
+  <h1>🏓 Pong</h1>
+  <canvas id="game" width="600" height="400"></canvas>
+  <p>Steuerung: Maus bewegen oder Pfeiltasten ↑ ↓</p>
+  <a href="index.html">← Zurück zur Übersicht</a>
+
+<script>
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+
+let paddle = { x: 20, y: 150, w: 15, h: 100 };
+let ball = { x: 300, y: 200, dx: 4, dy: 3, r: 8 };
+let score = 0;
+let running = true;
+
+function draw() {
+  ctx.fillStyle = '#111';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Paddle
+  ctx.fillStyle = '#00f2fe';
+  ctx.fillRect(paddle.x, paddle.y, paddle.w, paddle.h);
+
+  // Ball
+  ctx.beginPath();
+  ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+  ctx.fillStyle = 'white';
+  ctx.fill();
+
+  // Score
+  ctx.fillStyle = 'white';
+  ctx.font = '24px Arial';
+  ctx.fillText('Punkte: ' + score, 20, 40);
+}
+
+function update() {
+  if (!running) return;
+
+  ball.x += ball.dx;
+  ball.y += ball.dy;
+
+  // Walls
+  if (ball.y <= ball.r || ball.y >= canvas.height - ball.r) ball.dy *= -1;
+
+  // Paddle collision
+  if (ball.x - ball.r <= paddle.x + paddle.w &&
+      ball.y >= paddle.y && ball.y <= paddle.y + paddle.h && ball.dx < 0) {
+    ball.dx *= -1;
+    score++;
+  }
+
+  // Miss
+  if (ball.x < 0) {
+    running = false;
+    alert('Game Over! Punkte: ' + score);
+    reset();
+  }
+
+  // Right wall
+  if (ball.x > canvas.width) ball.dx *= -1;
+
+  draw();
+  requestAnimationFrame(update);
+}
+
+function reset() {
+  ball = { x: 300, y: 200, dx: 4, dy: 3, r: 8 };
+  score = 0;
+  running = true;
+  update();
+}
+
+canvas.addEventListener('mousemove', e => {
+  const rect = canvas.getBoundingClientRect();
+  paddle.y = e.clientY - rect.top - paddle.h / 2;
+  paddle.y = Math.max(0, Math.min(canvas.height - paddle.h, paddle.y));
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowUp') paddle.y = Math.max(0, paddle.y - 20);
+  if (e.key === 'ArrowDown') paddle.y = Math.min(canvas.height - paddle.h, paddle.y + 20);
+});
+
+update();
+</script>
+</body>
+</html>
